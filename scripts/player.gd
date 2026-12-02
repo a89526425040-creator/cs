@@ -59,9 +59,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			and anim_player.current_animation != "shoot" :
 		play_shoot_effects.rpc()
 		gunshot_sound.play()
-		if raycast.is_colliding() && str(raycast.get_collider()).contains("CharacterBody3D") :
-			var hit_player: Object = raycast.get_collider()
-			hit_player.recieve_damage.rpc_id(hit_player.get_multiplayer_authority())
+		if raycast.is_colliding():
+			var hit_player := raycast.get_collider()
+			if hit_player is CharacterBody3D and hit_player.has_method("recieve_damage"):
+				hit_player.recieve_damage.rpc_id(hit_player.get_multiplayer_authority())
 
 	if Input.is_action_just_pressed("respawn"):
 		recieve_damage(2)
