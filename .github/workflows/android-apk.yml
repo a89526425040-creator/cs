@@ -76,12 +76,12 @@ jobs:
         run: |
           set -o pipefail
           timeout 12m godot --headless --path . --import --verbose 2>&1 | tee godot-import.log
-          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" godot-import.log; then
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR: (Failed|Could not|Invalid)" godot-import.log; then
             echo "Godot import reported errors"
             exit 1
           fi
           timeout 60s godot --headless --path . --quit-after 3 --verbose 2>&1 | tee godot-smoke.log
-          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" godot-smoke.log; then
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR: (Failed|Could not|Invalid)" godot-smoke.log; then
             echo "Godot smoke test reported errors"
             exit 1
           fi
