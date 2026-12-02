@@ -307,12 +307,14 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-visible = false\nplaceholder_text = "Offline prototype"
+visible = false
+placeholder_text = "Offline prototype"
 alignment = 1
 
 [node name="JoinButton" type="Button" parent="Menu/MainMenu/MarginContainer/VBoxContainer/HBoxContainer"]
 layout_mode = 2
-visible = false\nvisible = false
+visible = false
+visible = false
 text = "  Join  "
 
 [node name="OptionsButton" type="Button" parent="Menu/MainMenu/MarginContainer/VBoxContainer"]
