@@ -43,8 +43,6 @@ func _process(delta: float) -> void:
 			var loaded := mini(needed, reserve_ammo)
 			ammo_in_mag += loaded
 			reserve_ammo -= loaded
-	if Input.is_action_just_pressed("reload"):
-		request_reload()
 	if Input.is_action_pressed("shoot") and shoot_cooldown <= 0.0:
 		_try_shoot()
 
