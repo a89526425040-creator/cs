@@ -14,7 +14,7 @@ var reload_finger := -1
 var jump_finger := -1
 var pause_finger := -1
 var joystick_value := Vector2.ZERO
-var player: CharacterBody3D
+var player
 
 func _ready() -> void:
 	player = get_parent().get_parent() as CharacterBody3D
@@ -74,7 +74,7 @@ func _handle_touch(event: InputEventScreenTouch) -> void:
 		elif p.x > size.x * 0.86 and p.y < size.y * 0.23 and pause_finger == -1:
 			pause_finger = event.index
 			if is_instance_valid(player):
-				player.get_parent().toggle_pause()
+				player.get_parent().call("toggle_pause")
 		elif p.x >= size.x * 0.48 and look_finger == -1:
 			look_finger = event.index
 	else:
