@@ -206,7 +206,19 @@ playback_default_blend_time = 0.05
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
 replication_config = SubResource("SceneReplicationConfig_m36li")
 
-[node name="TouchLayer" type="CanvasLayer" parent="."]\n\n[node name="TouchSurface" type="Control" parent="TouchLayer"]\nlayout_mode = 3\nanchors_preset = 15\nanchor_right = 1.0\nanchor_bottom = 1.0\ngrow_horizontal = 2\ngrow_vertical = 2\nmouse_filter = 2\nscript = ExtResource("6_touch")\n\n[node name="TouchLayer" type="CanvasLayer" parent="."]
+[node name="TouchLayer" type="CanvasLayer" parent="."]
+
+[node name="TouchSurface" type="Control" parent="TouchLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_touch")
+
+[node name="TouchLayer" type="CanvasLayer" parent="."]
 
 [node name="TouchSurface" type="Control" parent="TouchLayer"]
 layout_mode = 3
