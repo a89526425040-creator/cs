@@ -15,14 +15,23 @@ func _ready() -> void:
 
 func _unhandled_input(_event: InputEvent) -> void:
 	if Input.is_action_just_pressed("pause") and not main_menu.visible and not options_menu.visible:
-		paused = not paused
-		get_tree().paused = paused
-		$Menu/Blur.visible = paused
-		pause_menu.visible = paused
+		toggle_pause()
+
+func toggle_pause() -> void:
+	paused = not paused
+	var player := get_node_or_null("1")
+	if player:
+		player.set_process(not paused)
+		player.set_physics_process(not paused)
+	$Menu/Blur.visible = paused
+	pause_menu.visible = paused
 
 func _on_resume_pressed() -> void:
-	get_tree().paused = false
 	paused = false
+	var player := get_node_or_null("1")
+	if player:
+		player.set_process(true)
+		player.set_physics_process(true)
 	$Menu/Blur.hide()
 	pause_menu.hide()
 
