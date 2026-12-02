@@ -229,6 +229,4 @@ texture = ExtResource("4_ssmal")
 stretch_mode = 5
 script = ExtResource("5_fnci2")
 
-[connection signal="input_event" from="." to="." method="_on_input_event"]
-[connection signal="child_order_changed" from="MeshInstance3D" to="." method="_on_mesh_instance_3d_child_order_changed"]
 [connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_player_animation_finished"]
