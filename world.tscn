@@ -297,7 +297,7 @@ vertical_alignment = 1
 
 [node name="HostButton" type="Button" parent="Menu/MainMenu/MarginContainer/VBoxContainer"]
 layout_mode = 2
-text = "Host"
+text = "PLAY SOLO"
 script = ExtResource("4_nuahp")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Menu/MainMenu/MarginContainer/VBoxContainer"]
@@ -307,12 +307,12 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-placeholder_text = "Enter Address Here to join"
+visible = false\nplaceholder_text = "Offline prototype"
 alignment = 1
 
 [node name="JoinButton" type="Button" parent="Menu/MainMenu/MarginContainer/VBoxContainer/HBoxContainer"]
 layout_mode = 2
-text = "  Join  "
+visible = false\ntext = "  Join  "
 
 [node name="OptionsButton" type="Button" parent="Menu/MainMenu/MarginContainer/VBoxContainer"]
 layout_mode = 2
