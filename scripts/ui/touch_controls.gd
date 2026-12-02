@@ -3,13 +3,15 @@ extends Control
 const JOY_CENTER := Vector2(0.18, 0.78)
 const JOY_RADIUS := 78.0
 const FIRE_CENTER := Vector2(0.86, 0.83)
-const JUMP_CENTER := Vector2(0.84, 0.61)\nconst RELOAD_CENTER := Vector2(0.66, 0.83)
+const RELOAD_CENTER := Vector2(0.66, 0.83)
+const JUMP_CENTER := Vector2(0.84, 0.61)
 const BUTTON_RADIUS := 43.0
 
 var joystick_finger := -1
 var look_finger := -1
 var fire_finger := -1
-var jump_finger := -1\nvar reload_finger := -1
+var reload_finger := -1
+var jump_finger := -1
 var pause_finger := -1
 var joystick_value := Vector2.ZERO
 var player: CharacterBody3D
@@ -30,9 +32,13 @@ func _draw() -> void:
 	draw_circle(center, JOY_RADIUS, Color(0.08, 0.10, 0.13, 0.34))
 	draw_arc(center, JOY_RADIUS, 0.0, TAU, 48, Color(0.85, 0.9, 1.0, 0.58), 3.0)
 	draw_circle(center + joystick_value * JOY_RADIUS, 27.0, Color(0.8, 0.88, 1.0, 0.55))
-	_draw_button(Vector2(size.x * FIRE_CENTER.x, size.y * FIRE_CENTER.y), "FIRE", fire_finger >= 0, Color(0.85, 0.2, 0.16, 0.58))\n\t_draw_button(Vector2(size.x * RELOAD_CENTER.x, size.y * RELOAD_CENTER.y), "RELOAD", reload_finger >= 0, Color(0.2, 0.45, 0.32, 0.58))
+	_draw_button(Vector2(size.x * FIRE_CENTER.x, size.y * FIRE_CENTER.y), "FIRE", fire_finger >= 0, Color(0.85, 0.2, 0.16, 0.58))
+	_draw_button(Vector2(size.x * RELOAD_CENTER.x, size.y * RELOAD_CENTER.y), "RELOAD", reload_finger >= 0, Color(0.2, 0.45, 0.32, 0.58))
 	_draw_button(Vector2(size.x * JUMP_CENTER.x, size.y * JUMP_CENTER.y), "JUMP", jump_finger >= 0, Color(0.15, 0.45, 0.85, 0.58))
 	_draw_button(Vector2(size.x * 0.93, size.y * 0.12), "Ⅱ", false, Color(0.12, 0.14, 0.18, 0.6))
+	if is_instance_valid(player):
+		var ammo := "%d / %d" % [player.ammo_in_mag, player.reserve_ammo]
+		draw_string(ThemeDB.fallback_font, Vector2(size.x * 0.78, size.y * 0.19), ammo, HORIZONTAL_ALIGNMENT_CENTER, -1, 20, Color.WHITE)
 
 func _draw_button(center: Vector2, caption: String, pressed: bool, color: Color) -> void:
 	draw_circle(center, BUTTON_RADIUS, color if not pressed else Color(1.0, 1.0, 1.0, 0.72))
@@ -55,7 +61,7 @@ func _handle_touch(event: InputEventScreenTouch) -> void:
 		if p.x < size.x * 0.48 and p.y > size.y * 0.43 and joystick_finger == -1:
 			joystick_finger = event.index
 			_update_joystick(p)
-		elif p.x > size.x * 0.72 and p.y > size.y * 0.72 and fire_finger == -1:
+		elif p.x > size.x * 0.76 and p.y > size.y * 0.72 and fire_finger == -1:
 			fire_finger = event.index
 			Input.action_press("shoot")
 		elif p.x > size.x * 0.75 and p.y > size.y * 0.46 and p.y <= size.y * 0.72 and jump_finger == -1:
