@@ -6,8 +6,8 @@ config_version=5
 
 [application]
 
-config/name="FPS Multiplayer Template"
-config/tags=PackedStringArray("fps", "gamepad", "menu", "multiplayer")
+config/name="CS Offline Prototype"
+config/tags=PackedStringArray("fps", "mobile", "offline", "prototype")
 run/main_scene="res://world.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
 config/icon="res://icon.svg"
