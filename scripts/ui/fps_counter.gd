@@ -20,7 +20,7 @@ func _process(_delta: float) -> void:
 				var enet: ENetMultiplayerPeer = multiplayer.multiplayer_peer as ENetMultiplayerPeer
 				var peer: ENetPacketPeer = enet.get_peer(peer_id)
 				if peer != null:
-					var ping_ms := int(peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME))
+					var ping_ms := int(peer.get_statistic(ENetPacketPeer.PeerStatistic.PEER_ROUND_TRIP_TIME))
 					ping_text = "PING %s ms" % ping_ms
 	text = fps_text + ping_text
 
