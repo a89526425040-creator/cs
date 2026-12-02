@@ -6,6 +6,7 @@ extends CharacterBody3D
 @onready var raycast: RayCast3D = $Camera3D/RayCast3D
 @onready var gunshot_sound: AudioStreamPlayer3D = %GunshotSound
 @onready var touch_layer: CanvasLayer = $TouchLayer
+@onready var touch_surface: Control = $TouchLayer/TouchSurface
 
 @export var health: int = 2
 @export var spawns: PackedVector3Array = [
@@ -43,6 +44,7 @@ func _process(delta: float) -> void:
 			var loaded := mini(needed, reserve_ammo)
 			ammo_in_mag += loaded
 			reserve_ammo -= loaded
+			touch_surface.queue_redraw()
 	if Input.is_action_pressed("shoot") and shoot_cooldown <= 0.0:
 		_try_shoot()
 
@@ -72,6 +74,7 @@ func _try_shoot() -> void:
 		return
 	shoot_cooldown = FIRE_INTERVAL
 	ammo_in_mag -= 1
+	touch_surface.queue_redraw()
 	anim_player.stop()
 	anim_player.play("shoot")
 	muzzle_flash.restart()
