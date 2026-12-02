@@ -16,9 +16,13 @@ extends CharacterBody3D
 
 var sensitivity: float = 0.005
 var shoot_cooldown: float = 0.0
+var reload_time: float = 0.0
+var ammo_in_mag: int = 12
+var reserve_ammo: int = 48
 const SPEED := 5.5
 const JUMP_VELOCITY := 4.5
 const FIRE_INTERVAL := 0.32
+const RELOAD_DURATION := 1.35
 const TOUCH_LOOK_SENSITIVITY := 0.004
 
 func _enter_tree() -> void:
@@ -32,8 +36,24 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	shoot_cooldown = maxf(shoot_cooldown - delta, 0.0)
+	if reload_time > 0.0:
+		reload_time = maxf(reload_time - delta, 0.0)
+		if reload_time == 0.0:
+			var needed := 12 - ammo_in_mag
+			var loaded := mini(needed, reserve_ammo)
+			ammo_in_mag += loaded
+			reserve_ammo -= loaded
+	if Input.is_action_just_pressed("reload"):
+		request_reload()
 	if Input.is_action_pressed("shoot") and shoot_cooldown <= 0.0:
 		_try_shoot()
+
+func request_reload() -> void:
+	if reload_time > 0.0 or ammo_in_mag >= 12 or reserve_ammo <= 0:
+		return
+	reload_time = RELOAD_DURATION
+	anim_player.stop()
+	anim_player.play("idle")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
@@ -47,9 +67,13 @@ func apply_touch_look(relative: Vector2) -> void:
 	camera.rotation.x = clampf(camera.rotation.x, -PI / 2.0, PI / 2.0)
 
 func _try_shoot() -> void:
-	if anim_player.current_animation == "shoot":
+	if reload_time > 0.0 or anim_player.current_animation == "shoot":
+		return
+	if ammo_in_mag <= 0:
+		request_reload()
 		return
 	shoot_cooldown = FIRE_INTERVAL
+	ammo_in_mag -= 1
 	anim_player.stop()
 	anim_player.play("shoot")
 	muzzle_flash.restart()
@@ -64,7 +88,6 @@ func _try_shoot() -> void:
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
-
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
@@ -83,7 +106,6 @@ func _physics_process(delta: float) -> void:
 			anim_player.play("move")
 		else:
 			anim_player.play("idle")
-
 	move_and_slide()
 
 func recieve_damage(damage: int = 1) -> void:
