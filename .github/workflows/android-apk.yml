@@ -74,8 +74,17 @@ jobs:
 
       - name: Import assets and validate project
         run: |
-          godot --headless --editor --path . --quit
-          godot --headless --path . --quit-after 3
+          set -o pipefail
+          timeout 12m godot --headless --path . --import --verbose 2>&1 | tee godot-import.log
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" godot-import.log; then
+            echo "Godot import reported errors"
+            exit 1
+          fi
+          timeout 60s godot --headless --path . --quit-after 3 --verbose 2>&1 | tee godot-smoke.log
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" godot-smoke.log; then
+            echo "Godot smoke test reported errors"
+            exit 1
+          fi
 
       - name: Export Android APK
         run: |
