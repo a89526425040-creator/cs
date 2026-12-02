@@ -3,13 +3,13 @@ extends Control
 const JOY_CENTER := Vector2(0.18, 0.78)
 const JOY_RADIUS := 78.0
 const FIRE_CENTER := Vector2(0.86, 0.83)
-const JUMP_CENTER := Vector2(0.84, 0.61)
+const JUMP_CENTER := Vector2(0.84, 0.61)\nconst RELOAD_CENTER := Vector2(0.66, 0.83)
 const BUTTON_RADIUS := 43.0
 
 var joystick_finger := -1
 var look_finger := -1
 var fire_finger := -1
-var jump_finger := -1
+var jump_finger := -1\nvar reload_finger := -1
 var pause_finger := -1
 var joystick_value := Vector2.ZERO
 var player: CharacterBody3D
@@ -30,7 +30,7 @@ func _draw() -> void:
 	draw_circle(center, JOY_RADIUS, Color(0.08, 0.10, 0.13, 0.34))
 	draw_arc(center, JOY_RADIUS, 0.0, TAU, 48, Color(0.85, 0.9, 1.0, 0.58), 3.0)
 	draw_circle(center + joystick_value * JOY_RADIUS, 27.0, Color(0.8, 0.88, 1.0, 0.55))
-	_draw_button(Vector2(size.x * FIRE_CENTER.x, size.y * FIRE_CENTER.y), "FIRE", fire_finger >= 0, Color(0.85, 0.2, 0.16, 0.58))
+	_draw_button(Vector2(size.x * FIRE_CENTER.x, size.y * FIRE_CENTER.y), "FIRE", fire_finger >= 0, Color(0.85, 0.2, 0.16, 0.58))\n\t_draw_button(Vector2(size.x * RELOAD_CENTER.x, size.y * RELOAD_CENTER.y), "RELOAD", reload_finger >= 0, Color(0.2, 0.45, 0.32, 0.58))
 	_draw_button(Vector2(size.x * JUMP_CENTER.x, size.y * JUMP_CENTER.y), "JUMP", jump_finger >= 0, Color(0.15, 0.45, 0.85, 0.58))
 	_draw_button(Vector2(size.x * 0.93, size.y * 0.12), "Ⅱ", false, Color(0.12, 0.14, 0.18, 0.6))
 
@@ -58,13 +58,17 @@ func _handle_touch(event: InputEventScreenTouch) -> void:
 		elif p.x > size.x * 0.72 and p.y > size.y * 0.72 and fire_finger == -1:
 			fire_finger = event.index
 			Input.action_press("shoot")
-		elif p.x > size.x * 0.72 and p.y > size.y * 0.46 and p.y <= size.y * 0.72 and jump_finger == -1:
+		elif p.x > size.x * 0.75 and p.y > size.y * 0.46 and p.y <= size.y * 0.72 and jump_finger == -1:
 			jump_finger = event.index
 			Input.action_press("ui_accept")
+		elif p.x > size.x * 0.56 and p.x <= size.x * 0.75 and p.y > size.y * 0.72 and reload_finger == -1:
+			reload_finger = event.index
+			if is_instance_valid(player):
+				player.request_reload()
 		elif p.x > size.x * 0.86 and p.y < size.y * 0.23 and pause_finger == -1:
 			pause_finger = event.index
-			Input.action_press("pause")
-			Input.action_release("pause")
+			if is_instance_valid(player):
+				player.get_parent().toggle_pause()
 		elif p.x >= size.x * 0.48 and look_finger == -1:
 			look_finger = event.index
 	else:
@@ -78,6 +82,8 @@ func _handle_touch(event: InputEventScreenTouch) -> void:
 		elif event.index == jump_finger:
 			jump_finger = -1
 			Input.action_release("ui_accept")
+		elif event.index == reload_finger:
+			reload_finger = -1
 		elif event.index == look_finger:
 			look_finger = -1
 		elif event.index == pause_finger:
