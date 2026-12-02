@@ -4,18 +4,27 @@ var fps_bool := false
 var ping_bool := false
 
 func _process(_delta: float) -> void:
-	var fps: String = "FPS " + str(Engine.get_frames_per_second()) + "\n" if fps_bool else ""
-	var ping: String = "PING " +  str(ENetPacketPeer.PeerStatistic.PEER_ROUND_TRIP_TIME) if ping_bool else ""
-	text = fps + ping
+	var fps_text := "FPS %s\n" % Engine.get_frames_per_second() if fps_bool else ""
+	var ping_text := ""
+	if ping_bool:
+		ping_text = "PING —"
+		if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+			var peer_id := 1
+			if multiplayer.is_server():
+				var connected_peers := multiplayer.get_peers()
+				if not connected_peers.is_empty():
+					peer_id = connected_peers[0]
+				else:
+					peer_id = 0
+			if peer_id != 0:
+				var peer := multiplayer.multiplayer_peer.get_peer(peer_id)
+				if peer != null:
+					var ping_ms := int(peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME))
+					ping_text = "PING %s ms" % ping_ms
+	text = fps_text + ping_text
 
 func _on_fps_counter_toggled(toggled_on: bool) -> void:
-	if toggled_on:
-		fps_bool = true
-	else:
-		fps_bool = false
+	fps_bool = toggled_on
 
 func _on_ping_toggled(toggled_on: bool) -> void:
-	if toggled_on:
-		ping_bool = true
-	else:
-		ping_bool = false
+	ping_bool = toggled_on
