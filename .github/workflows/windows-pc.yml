@@ -1,0 +1,55 @@
+name: Build CS Windows PC
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.3 and Windows export templates
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_win64.exe.zip" -OutFile godot.zip
+          Expand-Archive godot.zip -DestinationPath godot-bin
+          $godot = (Resolve-Path "godot-bin/Godot_v4.3-stable_win64.exe").Path
+          "GODOT_EXE=$godot" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Invoke-WebRequest -Uri "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -OutFile templates.tpz
+          $templateDir = Join-Path $env:APPDATA "Godot/export_templates/4.3.stable"
+          New-Item -ItemType Directory -Force -Path $templateDir | Out-Null
+          Expand-Archive templates.tpz -DestinationPath templates-unpacked
+          Copy-Item "templates-unpacked/templates/*" $templateDir -Recurse -Force
+
+      - name: Import assets and validate project
+        shell: pwsh
+        run: |
+          & $env:GODOT_EXE --headless --path . --editor --import --quit
+          if ($LASTEXITCODE -ne 0) { throw "Godot import failed with exit code $LASTEXITCODE" }
+          & $env:GODOT_EXE --headless --path . --quit-after 3
+          if ($LASTEXITCODE -ne 0) { throw "Godot smoke test failed with exit code $LASTEXITCODE" }
+
+      - name: Export Windows x64 build
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build | Out-Null
+          & $env:GODOT_EXE --headless --path . --export-debug "Windows Desktop" build/CS-Windows.exe
+          if ($LASTEXITCODE -ne 0) { throw "Windows export failed with exit code $LASTEXITCODE" }
+          if (!(Test-Path "build/CS-Windows.exe")) { throw "Windows executable was not created" }
+          if ((Get-Item "build/CS-Windows.exe").Length -lt 100000) { throw "Windows executable is unexpectedly small" }
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: CS-Windows-x64
+          path: build/CS-Windows.exe
+          if-no-files-found: error
+          retention-days: 14
